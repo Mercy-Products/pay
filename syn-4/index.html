@@ -49,6 +49,8 @@ h1{font-size:30px;margin:14px 0 18px;line-height:1.15}
 .cd div{background:var(--red);border-radius:10px;min-width:70px;padding:8px 6px 6px}
 .cd b{display:block;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
 .cd small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85;margin-top:4px}
+.cd .last{min-width:0;padding:12px 26px 10px}
+.cd .last b{font-size:34px;letter-spacing:2px}
 .cdnote{color:#c6cfda;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
 .cdline{background:#fff1f1;color:var(--red);font-weight:700;font-size:15px;padding:9px 12px;border-radius:9px;margin:0 0 16px;font-variant-numeric:tabular-nums}
 .pick{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--ink);padding:14px;transition:box-shadow .15s,transform .15s}
@@ -132,20 +134,28 @@ const leadBox = (title, text, deal) => {
 const wireLead = () => { if (document.getElementById('inline-' + LEAD_FORM) && !document.getElementById('ghlEmbed')) {
   const sc = document.createElement('script'); sc.id = 'ghlEmbed'; sc.src = 'https://link.msgsndr.com/js/form_embed.js'; document.body.appendChild(sc); } };
 const withRef = url => !url || !REF ? url : url + (url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(REF);
-const ended = D.closed || Date.now() >= Date.parse(D.deadline);
-const ENDS = 'Ends Nov 29, 6 PM ET';
+// Igor, 2026-11-29: the offer does NOT end by itself at the deadline any more. After Nov 29, 6 PM ET the countdown turns into
+// "Last chance" and the page keeps selling until Igor says to turn it off (make_links.mjs --close sets D.closed).
+const ended = D.closed;
+const pastDeadline = () => Date.now() >= Date.parse(D.deadline);
+const ENDS = pastDeadline() ? 'last chance' : 'ends Nov 29, 6 PM ET';
 const MORE = `<div class="box more"><div class="call">Need more deals? Call <a href="tel:+18886025822">+1 (888) 602-5822</a></div>
   <div class="site">or visit <a href="https://www.bemdirect.com">bemdirect.com</a></div></div>`;
-// countdown to the deadline; every [data-cd] element is refreshed each second, the page reloads into "ended" at zero
+// countdown to the deadline; every [data-cd] element is refreshed each second; after the deadline it shows "Last chance"
 const left = () => Math.max(0, Date.parse(D.deadline) - Date.now());
 const parts = ms => { const s = Math.floor(ms / 1000); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; };
 const p2 = n => String(n).padStart(2, '0');
 const tick = () => {
   const ms = left(), [d, h, m, sec] = parts(ms);
+  if (!ms) {
+    document.querySelectorAll('[data-cd=big]').forEach(el => el.innerHTML = '<div class="last"><b>LAST CHANCE</b></div>');
+    document.querySelectorAll('[data-cd=note]').forEach(el => el.textContent = 'Black Friday prices · ending soon');
+    document.querySelectorAll('[data-cd=line]').forEach(el => el.textContent = 'Last chance for Black Friday prices');
+    return;
+  }
   document.querySelectorAll('[data-cd=big]').forEach(el => el.innerHTML =
     [[d, d === 1 ? 'day' : 'days'], [p2(h), 'hours'], [p2(m), 'min'], [p2(sec), 'sec']].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join(''));
   document.querySelectorAll('[data-cd=line]').forEach(el => el.textContent = `Offer ends in ${d}d ${p2(h)}h ${p2(m)}m ${p2(sec)}s`);
-  if (!ms) location.reload();
 };
 const b = ended ? null : D.bundles[key];
 const app = document.getElementById('app');
@@ -159,7 +169,7 @@ if (ended) {
   // no bundle in the link: list every Black Friday bundle
   app.innerHTML = `<div class="box hero"><div class="brand">BEM DIRECT SUPPLY</div>
     <h1>Black Friday <span>offers</span></h1><div class="sub">Free shipping · pick your bundle</div>
-    <div class="cd" data-cd="big"></div><div class="cdnote">Ends Nov 29, 6 PM ET</div></div>` +
+    <div class="cd" data-cd="big"></div><div class="cdnote" data-cd="note">Ends Nov 29, 6 PM ET</div></div>` +
     Object.entries(D.bundles).filter(([k, x]) => !x.hidden).map(([k, x]) => `<a class="box pick" href="?b=${k}${keep}"><img src="${x.img}" alt="">
       <div class="info"><b>${x.name}</b><div class="sub"><s>${fmt(x.regular)}</s> <b class="now">${fmt(x.goods)}</b></div>
       <div class="save">You save ${whole(x.regular - x.goods)}</div><br>
