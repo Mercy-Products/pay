@@ -59,7 +59,7 @@ if (!b) {
   <div class="box">
     ${HEAD}
     <h1>Complete your order</h1>
-    <img class="banner" src="${b.img}" alt="">
+    ${b.img ? `<img class="banner" src="${b.img}" alt="">` : ''}
     <div class="row"><div>${b.name}<div class="sub">${b.perRollText || ('$' + b.perRoll + ' per roll')}</div></div><div class="r">${fmt(b.goods)}</div></div>
     <div class="row" id="taxrow"><div id="taxlbl">Sales tax</div><div class="r" id="tax"></div></div>
     <div class="row"><div><b>Delivered products</b><div class="sub">Free shipping · ${b.delivery}</div></div><div class="r" id="sum"></div></div>
