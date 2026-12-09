@@ -18,6 +18,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 .wrap{max-width:640px;margin:0 auto;padding:28px 16px 48px}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-bottom:16px;box-shadow:0 6px 24px rgba(20,40,70,.06)}
+/* back to the list of deals (Igor, 2026-12-09: from a deal there was no way back except the browser button) */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;margin:-8px 0 4px;color:var(--blue);font-weight:700;font-size:16px;text-decoration:none}
+.back:active{opacity:.6}
 .brand{font-weight:800;letter-spacing:2.5px;color:var(--blue);font-size:13px}
 .deal{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:4px 9px;border-radius:5px;margin-left:8px;vertical-align:1px}
 h1{font-size:30px;margin:14px 0 18px;line-height:1.15}
@@ -186,6 +189,7 @@ if (ended) {
   tick(); setInterval(tick, 1000);
 } else {
   app.innerHTML = `
+  <a class="back" href="/${keep ? '?' + keep.slice(1) : ''}">← All deals</a>
   <div class="box">
     <div class="brand">BEM DIRECT SUPPLY <span class="deal">${NAME.toUpperCase()}</span></div>
     <h1>Complete your order</h1>
