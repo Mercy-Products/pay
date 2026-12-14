@@ -60,7 +60,7 @@ if (!b) {
     ${HEAD}
     <h1>Complete your order</h1>
     ${b.img ? `<img class="banner" src="${b.img}" alt="">` : ''}
-    <div class="row"><div>${b.name}<div class="sub">${b.perRollText || ('$' + b.perRoll + ' per roll')}</div></div><div class="r">${fmt(b.goods)}</div></div>
+    <div class="row"><div>${b.name}<div class="sub">${b.perRollText || ('$' + b.perRoll + ' per roll')}</div>${b.ships ? `<div class="sub ships">${b.ships}</div>` : ''}</div><div class="r">${fmt(b.goods)}</div></div>
     <div class="row" id="taxrow"><div id="taxlbl">Sales tax</div><div class="r" id="tax"></div></div>
     <div class="row"><div><b>Delivered products</b><div class="sub">Free shipping · ${b.delivery}</div></div><div class="r" id="sum"></div></div>
     <div class="zip"><label for="z">Delivery ZIP code</label>
